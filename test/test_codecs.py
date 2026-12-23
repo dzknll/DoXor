@@ -1,4 +1,6 @@
+import pytest
 from doxor.core.codecs import ascii_decode, ascii_encode, hex_decode, hex_encode
+from doxor.core.errors import CodecError
 
 def test_ascii_decode_plain():
     assert ascii_decode("hi") == b"hi"

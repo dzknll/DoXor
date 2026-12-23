@@ -1,26 +1,28 @@
-"""Konversi antara teks dan bytes. Semua format lewat bytes."""
+"""Convert between text and bytes. Every format goes through bytes."""
+
 from doxor.core.errors import CodecError
 
+
 def ascii_decode(value: str) -> bytes:
-    """Teks menjadi bytes (UTF-8)."""
+    """Text to bytes (UTF-8)."""
     return value.encode("utf-8")
 
 
 def ascii_encode(data: bytes) -> str:
-    """Bytes menjadi teks yang aman dicetak di terminal.
+    """Bytes to text that is safe to print in a terminal.
 
-    Byte 0x20-0x7e dicetak apa adanya, backslash ditulis dua kali,
-    byte lain ditulis sebagai \\xNN.
+    Bytes 0x20-0x7e are printed as they are, a backslash is written twice,
+    and any other byte is written as \\xNN.
     """
-    hasil = []
+    result = []
     for b in data:
         if b == 0x5C:
-            hasil.append("\\\\")
+            result.append("\\\\")
         elif 0x20 <= b <= 0x7E:
-            hasil.append(chr(b))
+            result.append(chr(b))
         else:
-            hasil.append(f"\\x{b:02x}")
-    return "".join(hasil)
+            result.append(f"\\x{b:02x}")
+    return "".join(result)
 
 def hex_decode(value: str) -> bytes:
     """Hex text to bytes. Spaces are ignored and a leading 0x is allowed."""
