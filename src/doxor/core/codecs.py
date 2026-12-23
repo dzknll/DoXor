@@ -1,5 +1,5 @@
 """Konversi antara teks dan bytes. Semua format lewat bytes."""
-
+from doxor.core.errors import CodecError
 
 def ascii_decode(value: str) -> bytes:
     """Teks menjadi bytes (UTF-8)."""
@@ -21,3 +21,15 @@ def ascii_encode(data: bytes) -> str:
         else:
             hasil.append(f"\\x{b:02x}")
     return "".join(hasil)
+
+def hex_decode(value: str) -> bytes:
+    """Hex text to bytes. Spaces are ignored and a leading 0x is allowed."""
+    text = "".join(value.split())
+    if text[:2].lower() == "0x":
+        text = text[2:]
+    if len(text) % 2:
+        raise CodecError(f"hex: odd number of digits in '{value}'. Try '0{text}'.")
+    try:
+        return bytes.fromhex(text)
+    except ValueError:
+        raise CodecError(f"hex: invalid character in '{value}'.") from None
