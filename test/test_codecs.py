@@ -1,5 +1,7 @@
-from doxor.core.codecs import ascii_decode, ascii_encode
+import pytest
 
+from doxor.core.codecs import ascii_decode, ascii_encode, hex_decode
+from doxor.core.errors import CodecError
 
 def test_ascii_decode_plain():
     assert ascii_decode("hi") == b"hi"
@@ -35,3 +37,22 @@ def test_ascii_encode_blueprint_example():
 
 def test_ascii_encode_empty():
     assert ascii_encode(b"") == ""
+
+@pytest.mark.parametrize("text, expected", [
+    ("00", b"\x00"),
+    ("63727970746f", b"crypto"),
+    ("63727970746F", b"crypto"),
+    ("0x41", b"A"),
+    ("0X41", b"A"),
+    ("41 42", b"AB"),
+    ("41\n42", b"AB"),
+    ("", b""),
+])
+def test_hex_decode_valid(text, expected):
+    assert hex_decode(text) == expected
+
+
+@pytest.mark.parametrize("text", ["abc", "zz", "0x0x41", "4g"])
+def test_hex_decode_invalid(text):
+    with pytest.raises(CodecError):
+        hex_decode(text)
