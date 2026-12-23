@@ -33,3 +33,6 @@ def hex_decode(value: str) -> bytes:
         return bytes.fromhex(text)
     except ValueError:
         raise CodecError(f"hex: invalid character in '{value}'.") from None
+def hex_encode(data: bytes) -> str:
+    """Bytes to lowercase hex text, no spaces."""
+    return data.hex()
