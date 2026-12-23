@@ -1,7 +1,4 @@
-import pytest
-
-from doxor.core.codecs import ascii_decode, ascii_encode, hex_decode
-from doxor.core.errors import CodecError
+from doxor.core.codecs import ascii_decode, ascii_encode, hex_decode, hex_encode
 
 def test_ascii_decode_plain():
     assert ascii_decode("hi") == b"hi"
@@ -56,3 +53,19 @@ def test_hex_decode_valid(text, expected):
 def test_hex_decode_invalid(text):
     with pytest.raises(CodecError):
         hex_decode(text)
+
+def test_hex_encode_basic():
+    assert hex_encode(b"crypto") == "63727970746f"
+
+
+def test_hex_encode_keeps_leading_zero():
+    assert hex_encode(b"\x00\x07") == "0007"
+
+
+def test_hex_encode_empty():
+    assert hex_encode(b"") == ""
+
+
+def test_hex_round_trip():
+    data = bytes(range(256))
+    assert hex_decode(hex_encode(data)) == data
