@@ -1,10 +1,12 @@
 import pytest
+from doxor.core.codecs import CodecError
 from doxor.core.codecs import (
     ascii_decode,
     ascii_encode,
     hex_decode,
     hex_encode,
     int_decode,
+    int_encode,
 )
 
 def test_ascii_decode_plain():
@@ -114,3 +116,25 @@ def test_int_decode_rejects_decimal_point():
 def test_int_decode_rejects_huge_decimal():
     with pytest.raises(CodecError, match="too long"):
         int_decode("9" * 5000)
+
+@pytest.mark.parametrize("data, expected", [
+    (b"\x00", "0"),
+    (b"\x01", "1"),
+    (b"\xff", "255"),
+    (b"\x01\x00", "256"),
+    (b"\x05\x39", "1337"),
+    (b"\x00\x07", "7"),
+    (b"", "0"),
+])
+def test_int_encode(data, expected):
+    assert int_encode(data) == expected
+
+
+def test_int_encode_too_big_to_print():
+    with pytest.raises(CodecError, match="too big"):
+        int_encode(b"\xff" * 2000)
+
+
+@pytest.mark.parametrize("number", [0, 1, 255, 256, 65535, 2**64])
+def test_int_round_trip(number):
+    assert int_encode(int_decode(str(number))) == str(number)
