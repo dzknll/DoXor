@@ -68,3 +68,10 @@ def int_decode(value: str) -> bytes:
     except ValueError:
         raise CodecError("int: number is too long to read as decimal. Use hex instead.") from None
     return number.to_bytes(max(1, (number.bit_length() + 7) // 8), "big")
+
+def int_encode(data: bytes) -> str:
+    """Bytes to a decimal number (big-endian). Leading zero bytes are lost."""
+    try:
+        return str(int.from_bytes(data, "big"))
+    except ValueError:
+        raise CodecError("int: number is too big to print. Use hex instead.") from None
