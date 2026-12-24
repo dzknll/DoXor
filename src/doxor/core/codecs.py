@@ -1,5 +1,7 @@
 """Convert between text and bytes. Every format goes through bytes."""
 
+import re
+
 from doxor.core.errors import CodecError
 
 
@@ -38,3 +40,31 @@ def hex_decode(value: str) -> bytes:
 def hex_encode(data: bytes) -> str:
     """Bytes to lowercase hex text, no spaces."""
     return data.hex()
+
+def int_decode(value: str) -> bytes:
+    """Integer text to bytes (big-endian, smallest size).
+
+    Plain digits are decimal. The prefixes 0x, 0b and 0o are also allowed.
+    """
+    text = value.strip().lower()
+    if text.startswith("-"):
+        raise CodecError(f"int: negative numbers are not supported ('{value}').")
+    if re.fullmatch(r"[0-9]*\.[0-9]+", text):
+        raise CodecError(f"int: decimal numbers are not supported ('{value}').")
+    try:
+        if re.fullmatch(r"0x[0-9a-f]+", text):
+            number = int(text, 16)
+        elif re.fullmatch(r"0b[01]+", text):
+            number = int(text, 2)
+        elif re.fullmatch(r"0o[0-7]+", text):
+            number = int(text, 8)
+        elif re.fullmatch(r"[0-9]+", text):
+            number = int(text, 10)
+        else:
+            raise CodecError(
+                f"int: '{value}' is not a whole number. "
+                "Use digits, or a 0x, 0b or 0o prefix."
+            )
+    except ValueError:
+        raise CodecError("int: number is too long to read as decimal. Use hex instead.") from None
+    return number.to_bytes(max(1, (number.bit_length() + 7) // 8), "big")
