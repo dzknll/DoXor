@@ -1,6 +1,11 @@
 import pytest
-from doxor.core.codecs import ascii_decode, ascii_encode, hex_decode, hex_encode
-from doxor.core.errors import CodecError
+from doxor.core.codecs import (
+    ascii_decode,
+    ascii_encode,
+    hex_decode,
+    hex_encode,
+    int_decode,
+)
 
 def test_ascii_decode_plain():
     assert ascii_decode("hi") == b"hi"
@@ -71,3 +76,41 @@ def test_hex_encode_empty():
 def test_hex_round_trip():
     data = bytes(range(256))
     assert hex_decode(hex_encode(data)) == data
+
+@pytest.mark.parametrize("text, expected", [
+    ("0", b"\x00"),
+    ("1", b"\x01"),
+    ("255", b"\xff"),
+    ("256", b"\x01\x00"),
+    ("1337", b"\x05\x39"),
+    ("007", b"\x07"),
+    (" 42 ", b"\x2a"),
+    ("0x41", b"A"),
+    ("0X41", b"A"),
+    ("0b101", b"\x05"),
+    ("0o17", b"\x0f"),
+    ("18446744073709551616", b"\x01" + b"\x00" * 8),
+])
+def test_int_decode_valid(text, expected):
+    assert int_decode(text) == expected
+
+
+@pytest.mark.parametrize("text", ["", "abc", "12a", "0x", "0xzz", "0b102", "1_000"])
+def test_int_decode_invalid(text):
+    with pytest.raises(CodecError):
+        int_decode(text)
+
+
+def test_int_decode_rejects_negative():
+    with pytest.raises(CodecError, match="negative"):
+        int_decode("-1")
+
+
+def test_int_decode_rejects_decimal_point():
+    with pytest.raises(CodecError, match="decimal"):
+        int_decode("3.14")
+
+
+def test_int_decode_rejects_huge_decimal():
+    with pytest.raises(CodecError, match="too long"):
+        int_decode("9" * 5000)
