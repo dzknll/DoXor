@@ -75,3 +75,17 @@ def int_encode(data: bytes) -> str:
         return str(int.from_bytes(data, "big"))
     except ValueError:
         raise CodecError("int: number is too big to print. Use hex instead.") from None
+
+def bin_decode(value: str) -> bytes:
+    """Bit text to bytes. Spaces are ignored and a leading 0b is allowed."""
+    text = "".join(value.split())
+    if text[:2].lower() == "0b":
+        text = text[2:]
+    if any(c not in "01" for c in text):
+        raise CodecError(f"bin: only 0 and 1 are allowed in '{value}'.")
+    if len(text) % 8:
+        raise CodecError(
+            f"bin: number of bits must be a multiple of 8, got {len(text)} in '{value}'. "
+            "Add zeros on the left."
+        )
+    return bytes(int(text[i:i + 8], 2) for i in range(0, len(text), 8))
