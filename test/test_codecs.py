@@ -3,6 +3,7 @@ from doxor.core.codecs import CodecError
 from doxor.core.codecs import (
     ascii_decode,
     ascii_encode,
+    bin_decode,
     hex_decode,
     hex_encode,
     int_decode,
@@ -138,3 +139,33 @@ def test_int_encode_too_big_to_print():
 @pytest.mark.parametrize("number", [0, 1, 255, 256, 65535, 2**64])
 def test_int_round_trip(number):
     assert int_encode(int_decode(str(number))) == str(number)
+
+@pytest.mark.parametrize("text, expected", [
+    ("00000000", b"\x00"),
+    ("11111111", b"\xff"),
+    ("01100001", b"a"),
+    ("01100001 01100010", b"ab"),
+    ("0b01100001", b"a"),
+    ("0B01100001", b"a"),
+    ("0110 0001", b"a"),
+    ("0110\n0001", b"a"),
+    ("", b""),
+])
+def test_bin_decode_valid(text, expected):
+    assert bin_decode(text) == expected
+
+
+@pytest.mark.parametrize("text", ["0110", "011000010", "01100002", "abc", "0b0b01100001", "0b1"])
+def test_bin_decode_invalid(text):
+    with pytest.raises(CodecError):
+        bin_decode(text)
+
+
+def test_bin_decode_wrong_length_message():
+    with pytest.raises(CodecError, match="multiple of 8"):
+        bin_decode("0110")
+
+
+def test_bin_decode_wrong_character_message():
+    with pytest.raises(CodecError, match="only 0 and 1"):
+        bin_decode("01100002")
