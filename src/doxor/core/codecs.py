@@ -89,3 +89,7 @@ def bin_decode(value: str) -> bytes:
             "Add zeros on the left."
         )
     return bytes(int(text[i:i + 8], 2) for i in range(0, len(text), 8))
+
+def bin_encode(data: bytes) -> str:
+    """Bytes to bits, 8 bits per byte, separated by spaces."""
+    return " ".join(f"{b:08b}" for b in data)
