@@ -4,6 +4,7 @@ from doxor.core.codecs import (
     ascii_decode,
     ascii_encode,
     bin_decode,
+    bin_encode,
     hex_decode,
     hex_encode,
     int_decode,
@@ -169,3 +170,24 @@ def test_bin_decode_wrong_length_message():
 def test_bin_decode_wrong_character_message():
     with pytest.raises(CodecError, match="only 0 and 1"):
         bin_decode("01100002")
+
+@pytest.mark.parametrize("data, expected", [
+    (b"\x00", "00000000"),
+    (b"\xff", "11111111"),
+    (b"a", "01100001"),
+    (b"ab", "01100001 01100010"),
+    (b"", ""),
+])
+def test_bin_encode(data, expected):
+    assert bin_encode(data) == expected
+
+
+def test_bin_encode_blueprint_example():
+    data = bytes.fromhex("08170041465c")
+    expected = "00001000 00010111 00000000 01000001 01000110 01011100"
+    assert bin_encode(data) == expected
+
+
+def test_bin_round_trip():
+    data = bytes(range(256))
+    assert bin_decode(bin_encode(data)) == data
