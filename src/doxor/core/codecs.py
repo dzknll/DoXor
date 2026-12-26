@@ -1,5 +1,6 @@
 """Convert between text and bytes. Every format goes through bytes."""
 
+import base64
 import re
 
 from doxor.core.errors import CodecError
@@ -93,3 +94,15 @@ def bin_decode(value: str) -> bytes:
 def bin_encode(data: bytes) -> str:
     """Bytes to bits, 8 bits per byte, separated by spaces."""
     return " ".join(f"{b:08b}" for b in data)
+
+def b64_decode(value: str) -> bytes:
+    """Base64 text to bytes. Spaces and line breaks are ignored, padding is optional."""
+    text = "".join(value.split())
+    text += "=" * (-len(text) % 4)
+    try:
+        return base64.b64decode(text, validate=True)
+    except ValueError:
+        raise CodecError(
+            f"b64: '{value}' is not valid base64. "
+            "Only the standard alphabet is allowed: A-Z a-z 0-9 + /"
+        ) from None
