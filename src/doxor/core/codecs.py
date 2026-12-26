@@ -106,3 +106,7 @@ def b64_decode(value: str) -> bytes:
             f"b64: '{value}' is not valid base64. "
             "Only the standard alphabet is allowed: A-Z a-z 0-9 + /"
         ) from None
+
+def b64_encode(data: bytes) -> str:
+    """Bytes to standard base64 text, with = padding."""
+    return base64.b64encode(data).decode("ascii")
