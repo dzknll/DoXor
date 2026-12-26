@@ -4,6 +4,7 @@ from doxor.core.codecs import (
     ascii_decode,
     ascii_encode,
     b64_decode,
+    b64_encode,
     bin_decode,
     bin_encode,
     hex_decode,
@@ -214,3 +215,23 @@ def test_b64_decode_valid(text, expected):
 def test_b64_decode_invalid(text):
     with pytest.raises(CodecError, match="base64"):
         b64_decode(text)
+@pytest.mark.parametrize("data, expected", [
+    (b"DoXor", "RG9Yb3I="),
+    (b"crypto", "Y3J5cHRv"),
+    (b"A", "QQ=="),
+    (b"ab", "YWI="),
+    (b"\xfb\xff\xbf", "+/+/"),
+    (b"", ""),
+])
+def test_b64_encode(data, expected):
+    assert b64_encode(data) == expected
+
+
+def test_b64_encode_blueprint_example():
+    assert b64_encode(bytes.fromhex("08170041465c")) == "CBcAQUZc"
+
+
+@pytest.mark.parametrize("size", range(0, 10))
+def test_b64_round_trip(size):
+    data = bytes(range(size))
+    assert b64_decode(b64_encode(data)) == data
