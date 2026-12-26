@@ -110,3 +110,21 @@ def b64_decode(value: str) -> bytes:
 def b64_encode(data: bytes) -> str:
     """Bytes to standard base64 text, with = padding."""
     return base64.b64encode(data).decode("ascii")
+
+DECODERS = {
+    "ascii": ascii_decode,
+    "hex": hex_decode,
+    "int": int_decode,
+    "bin": bin_decode,
+    "b64": b64_decode,
+}
+
+ENCODERS = {
+    "ascii": ascii_encode,
+    "hex": hex_encode,
+    "int": int_encode,
+    "bin": bin_encode,
+    "b64": b64_encode,
+}
+
+FORMATS = tuple(DECODERS)
