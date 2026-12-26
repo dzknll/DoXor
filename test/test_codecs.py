@@ -1,12 +1,17 @@
 import pytest
 from doxor.core.codecs import CodecError
 from doxor.core.codecs import (
+    DECODERS,
+    ENCODERS,
+    FORMATS,
     ascii_decode,
     ascii_encode,
     b64_decode,
     b64_encode,
     bin_decode,
     bin_encode,
+    decode,
+    encode,
     hex_decode,
     hex_encode,
     int_decode,
@@ -235,3 +240,31 @@ def test_b64_encode_blueprint_example():
 def test_b64_round_trip(size):
     data = bytes(range(size))
     assert b64_decode(b64_encode(data)) == data
+
+def test_format_names():
+    assert FORMATS == ("ascii", "hex", "int", "bin", "b64")
+    assert set(DECODERS) == set(ENCODERS) == set(FORMATS)
+
+
+@pytest.mark.parametrize("fmt, value", [
+    ("ascii", "hi"),
+    ("hex", "6869"),
+    ("int", "26729"),
+    ("bin", "01101000 01101001"),
+    ("b64", "aGk="),
+])
+
+def test_decode_and_encode_by_name(fmt, value):
+    assert decode(fmt, value) == b"hi"
+    assert encode(fmt, b"hi") == value
+
+
+def test_format_name_ignores_case():
+    assert decode("HEX", "6869") == b"hi"
+
+
+def test_unknown_format():
+    with pytest.raises(CodecError, match="unknown format"):
+        decode("rot13", "hi")
+    with pytest.raises(CodecError, match="unknown format"):
+        encode("rot13", b"hi")
