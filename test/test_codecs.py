@@ -3,6 +3,7 @@ from doxor.core.codecs import CodecError
 from doxor.core.codecs import (
     ascii_decode,
     ascii_encode,
+    b64_decode,
     bin_decode,
     bin_encode,
     hex_decode,
@@ -191,3 +192,25 @@ def test_bin_encode_blueprint_example():
 def test_bin_round_trip():
     data = bytes(range(256))
     assert bin_decode(bin_encode(data)) == data
+
+@pytest.mark.parametrize("text, expected", [
+    ("RG9Yb3I=", b"DoXor"),
+    ("RG9Yb3I", b"DoXor"),
+    ("QQ==", b"A"),
+    ("QQ", b"A"),
+    ("YWI=", b"ab"),
+    ("Y3J5cHRv", b"crypto"),
+    ("Y3J5\ncHRv", b"crypto"),
+    ("Y3J5 cHRv", b"crypto"),
+    ("+/+/", b"\xfb\xff\xbf"),
+    ("CBcAQUZc", bytes.fromhex("08170041465c")),
+    ("", b""),
+])
+def test_b64_decode_valid(text, expected):
+    assert b64_decode(text) == expected
+
+
+@pytest.mark.parametrize("text", ["R", "RG9Yb3I!", "RG=Yb3I=", "-_-_", "é", "Q==="])
+def test_b64_decode_invalid(text):
+    with pytest.raises(CodecError, match="base64"):
+        b64_decode(text)
