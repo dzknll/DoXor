@@ -128,3 +128,19 @@ ENCODERS = {
 }
 
 FORMATS = tuple(DECODERS)
+
+def _pick(table: dict, fmt: str):
+    try:
+        return table[fmt.lower()]
+    except KeyError:
+        raise CodecError(f"unknown format '{fmt}'. Choose from: {', '.join(FORMATS)}.") from None
+
+
+def decode(fmt: str, value: str) -> bytes:
+    """Turn a value written in the given format into bytes."""
+    return _pick(DECODERS, fmt)(value)
+
+
+def encode(fmt: str, data: bytes) -> str:
+    """Turn bytes into text in the given format."""
+    return _pick(ENCODERS, fmt)(data)
