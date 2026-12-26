@@ -1,38 +1,22 @@
 # DoXor
 
-A CLI tool for XOR operations with flexible input and output formats.
+XOR tool for the terminal. Give each input in any format and pick the output format you want.
 
-## Idea
+**Status:** work in progress. The format converters are done, the XOR engine and CLI are next.
 
-Each input can use a different format. DoXor converts all inputs into bytes, performs XOR, then converts the result into the output format(s) selected by the user.
+## Supported formats
 
-## Planned formats
+| Format  | Example input       | Notes                                   |
+| ------- | ------------------- | --------------------------------------- |
+| `ascii` | `key123`            | Text is read as UTF-8.                  |
+| `hex`   | `6b6579`            | Spaces and a leading `0x` are allowed.  |
+| `int`   | `1337`              | Also `0x`, `0b`, `0o`. No negatives.    |
+| `bin`   | `01101011 01100101` | Number of bits must be a multiple of 8. |
+| `b64`   | `a2V5MTIz`          | Standard alphabet, padding optional.    |
 
-- ASCII
-- Hexadecimal
-- Integer
-- Binary
-- Base64
+## Development
 
-## Planned features
-
-- XOR two or more operands.
-- Use different formats for each operand.
-- Choose one or more output formats.
-- Handle different operand lengths: `repeat`, `truncate`, `pad`, and `strict`.
-- Interactive CLI wizard.
-- Explain mode to show the XOR process.
-
-## Project status
-
-DoXor is under development. The initial project structure is in place, and codec implementation is the current focus.
-
-## Intended use
-
-DoXor is intended for learning, CTF practice, and command-line workflows.
-
-It is not intended to provide secure, production-grade encryption.
-
-## License
-
-MIT
+    python3 -m venv .venv
+    source .venv/bin/activate
+    pip install -e ".[dev]"
+    pytest
